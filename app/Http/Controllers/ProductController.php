@@ -52,22 +52,26 @@ class ProductController extends Controller
         $product->update($data);
 
         return redirect()->route('products.index')
+            ->with('success', 'Ürün güncellendi.');
+    }
 
-Write-File 'resources\views\layouts\app.blade.php' @'
-<!doctype html>
-<html lang="tr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ürün Yönetimi</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<div class="container py-4">
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @yield('content')
-</div>
-</body>
-</html>
+    public function destroy(Product $product)
+    {
+        $product->delete();
+
+        return redirect()->route('products.index')
+            ->with('success', 'Ürün silindi.');
+    }
+
+    private function rules(?Product $product = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:150'],
+            'sku' => ['required', 'string', 'max:50',
+                Rule::unique('products', 'sku')->ignore($product)],
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'description' => ['nullable', 'string'],
+        ];
+    }
+}
